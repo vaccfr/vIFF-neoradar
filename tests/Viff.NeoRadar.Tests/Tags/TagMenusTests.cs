@@ -68,6 +68,16 @@ public sealed class TagMenusTests
         Assert.Equal(new[] { "ready-tobt", "edit-tobt" }, menu.Components.Select(c => c.Id).ToArray());
     }
 
+    [Fact]
+    public void TobtMenu_IsSizedToItsLongestLine_NotAFixedWidth()
+    {
+        _menus.Register();
+        _menus.OnTagShowDropdown(new TagShowDropdownEvent { ActionId = Prefix + "TOBT Menu", Callsign = "AFR1", PlanCallsign = "AFR1" });
+
+        // "Edit TOBT (HHMM)": 16 characters at 7 px, plus padding.
+        Assert.Equal(16 * 7 + 32, _tags.Dropdowns[Prefix + "TOBT Menu"].Width);
+    }
+
     private sealed class FakeTags : ITagInterface
     {
         private readonly HashSet<string> _actions = new(StringComparer.Ordinal);

@@ -372,7 +372,24 @@ internal sealed class TagMenus
 
     private static string CallsignOf(string planCallsign, string callsign) => planCallsign.Length > 0 ? planCallsign : callsign;
 
-    private static DropdownDefinition Menu(string title, params DropdownComponent[] components) => new(title, 200, 320, components);
+    private const int MenuMinWidth = 100;
+    private const int MenuMaxWidth = 260;
+
+    private static DropdownDefinition Menu(string title, params DropdownComponent[] components) =>
+        new(title, MenuWidth(title, components), 320, components);
+
+    // The client draws a dropdown at exactly this width, in 11 px text with 8 px padding a side.
+    private static int MenuWidth(string title, IReadOnlyList<DropdownComponent> components)
+    {
+        int widest = title.Length * 7;
+        foreach (DropdownComponent component in components)
+        {
+            int indicator = component.Type == DropdownComponentType.Radio ? 22 : 0;
+            widest = Math.Max(widest, component.Text.Length * 7 + indicator);
+        }
+
+        return Math.Clamp(widest + 32, MenuMinWidth, MenuMaxWidth);
+    }
 
     private static DropdownComponent Button(string id, string text) => new() { Id = id, Type = DropdownComponentType.Button, Text = text };
 
