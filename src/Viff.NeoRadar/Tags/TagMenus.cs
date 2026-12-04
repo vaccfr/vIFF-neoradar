@@ -94,6 +94,15 @@ internal sealed class TagMenus
         _autoStartup = Action("AUTO STARTUP", false, "Arms or disarms automatic start-up");
         _eventSlot = Action("EVSLOT", false, "Holds the flight to its booked event slot, as a manual CTOT");
         _cdmMenu = Action("CDM Menu", false, "Every CDM action for the flight in one menu");
+
+        // The client asks OnTagShowDropdown only for an action that already has a dropdown, so each menu needs one now.
+        foreach (string menu in new[] { _tobtMenu, _ttotMenu, _ctotMenu, _etfmsMenu, _deIceMenu, _tsacMenu, _ctocMenu, _cdmMenu })
+        {
+            if (menu.Length > 0 && !_tags.SetActionDropdown(menu, Menu("CDM")))
+            {
+                _logger.Error($"The dropdown for {menu} was refused; its menu will not open");
+            }
+        }
     }
 
     // Client threads.
